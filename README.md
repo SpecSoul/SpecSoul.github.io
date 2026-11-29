@@ -3,9 +3,10 @@
 一个基于纯前端技术（HTML/CSS/JavaScript）开发的 Minecraft 基岩版皮肤包生成工具。无需安装，直接在浏览器中即可完成皮肤包的创建与导出。
 
 🔗 **在线使用：https://specsoul.github.io/
+
 📦 **项目仓库：https://github.com/SpecSoul/SpecSoul.github.io
 
-> 本项目为独立第三方工具，与 Mojang、Microsoft 及 DeepSeek 无隶属或官方合作关系。
+> 本项目为独立第三方工具，与 Mojang、Microsoft 及 DeepSeek、腾讯 无隶属或官方合作关系。
 
 ## 功能说明
 
@@ -32,7 +33,7 @@
 
 ## AI 协作说明
 
-本项目的代码由作者提出需求、设计功能并组织实现，使用 DeepSeek 辅助编写，经作者人工检查、调试、测试与修改后发布。
+本项目的代码由作者提出需求、设计功能并组织实现，使用 DeepSeek、混元4(Hy4) 辅助编写，经作者人工检查、调试、测试与修改后发布。
 
 作者对项目最终发布的代码及功能负责。本项目为独立第三方工具，未获得 Mojang、Microsoft 或 DeepSeek 的官方认可。
 
