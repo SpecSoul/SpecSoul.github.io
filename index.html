@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-fontstyle="system" data-fontsize="normal" data-anim="on">
+<html lang="zh-CN" data-theme="dark" data-anim="on">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>🎨 MC 皮肤包生成器 · Pro</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MC 皮肤包生成器 · Pro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b0e14'/%3E%3Cpath d='M12 4a8 8 0 1 0 0 16c1 0 1.6-.7 1.6-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.9.7-1.6 1.6-1.6h1.5A3.9 3.9 0 0 0 20 11c0-3.4-3.4-7-8-7z' fill='none' stroke='%234ade80' stroke-width='1.6'/%3E%3Ccircle cx='8' cy='11' r='1' fill='%234ade80'/%3E%3Ccircle cx='10' cy='8' r='1' fill='%2322d3ee'/%3E%3Ccircle cx='14.5' cy='8' r='1' fill='%23a78bfa'/%3E%3C/svg%3E">
 <style>
 /* ==================== 基础 ==================== */
 :root{
@@ -26,13 +26,6 @@ html[data-theme="light"]{
   --accent:#16a34a; --accent-2:#0891b2; --accent-3:#7c3aed;
   --shadow:0 18px 40px rgba(16,24,40,.12);
 }
-html[data-fontstyle="mc"] body, html[data-fontstyle="mc"] input,
-html[data-fontstyle="mc"] button, html[data-fontstyle="mc"] textarea{
-  font-family:'Press Start 2P','Courier New',monospace !important;
-}
-html[data-fontsize="small"] body{font-size:13px}
-html[data-fontsize="normal"] body{font-size:14px}
-html[data-fontsize="large"] body{font-size:16px}
 
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -41,7 +34,7 @@ body{
   min-height:100vh; overflow-x:hidden; -webkit-font-smoothing:antialiased;
   transition:background .35s ease, color .35s ease;
 }
-button,input{font-family:inherit}
+button,input,select{font-family:inherit}
 ::selection{background:rgba(74,222,128,.3)}
 ::-webkit-scrollbar{width:9px;height:9px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -119,17 +112,43 @@ input[type="file"]{display:none}
 .features-strip span{font-size:11px;color:var(--text-mute);padding:5px 11px;border-radius:9px;
   background:var(--panel);border:1px solid var(--border)}
 
-/* ==================== 列表 ==================== */
-.list-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 12px}
+/* ==================== 统计 + 搜索 ==================== */
+.stats-strip{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.stat-chip{font-size:11px;font-weight:700;padding:6px 11px;border-radius:9px;
+  background:var(--panel);border:1px solid var(--border);color:var(--text-dim)}
+.stat-chip b{color:var(--text);font-variant-numeric:tabular-nums}
+.stat-chip.ok b{color:var(--accent)}
+.stat-chip.warn b{color:var(--warn)}
+
+.list-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px;flex-wrap:wrap}
 .list-title{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700}
 .count-badge{min-width:24px;height:22px;padding:0 8px;border-radius:8px;display:grid;place-items:center;
   font-size:11px;font-weight:700;background:rgba(74,222,128,.16);color:var(--accent);
   border:1px solid rgba(74,222,128,.32)}
-.list-actions{display:flex;gap:8px}
+.list-actions{display:flex;gap:8px;flex-wrap:wrap}
 .ghost-btn{padding:7px 13px;border-radius:10px;border:1px solid var(--border);background:transparent;
   color:var(--text-dim);font-size:11.5px;font-weight:600;cursor:pointer;transition:all .2s}
 .ghost-btn:hover{background:var(--panel-hi);color:var(--text);border-color:var(--border-hi)}
 .ghost-btn.danger:hover{color:var(--danger);border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.1)}
+.ghost-btn.primary{color:var(--accent);border-color:rgba(74,222,128,.4)}
+
+.search-row{display:flex;gap:8px;margin-bottom:12px}
+.search-box{position:relative;flex:1}
+.search-box input{width:100%;padding:10px 12px 10px 36px;border-radius:11px;border:1px solid var(--border);
+  background:rgba(0,0,0,.2);color:var(--text);font-size:12.5px;outline:none;transition:all .2s}
+html[data-theme="light"] .search-box input{background:#fff}
+.search-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,222,128,.14)}
+
+/* 多选工具条 */
+.bulk-bar{display:none;gap:8px;flex-wrap:wrap;align-items:center;
+  padding:11px 13px;border-radius:13px;margin-bottom:12px;
+  background:rgba(167,139,250,.10);border:1px solid rgba(167,139,250,.32)}
+.bulk-bar.show{display:flex;animation:cardIn .25s both}
+.bulk-bar .bb-count{font-size:11.5px;font-weight:700;color:var(--accent-3);flex:1;min-width:60px}
+.bulk-btn{padding:6px 11px;border-radius:9px;border:1px solid var(--border);background:transparent;
+  color:var(--text-dim);font-size:11px;font-weight:600;cursor:pointer;transition:all .18s}
+.bulk-btn:hover{color:var(--text);border-color:var(--border-hi)}
+.bulk-btn.danger:hover{color:var(--danger);border-color:rgba(248,113,113,.5)}
 
 .skin-list{display:flex;flex-direction:column;gap:10px}
 .skin-card{border-radius:14px;border:1px solid var(--border);background:var(--panel);
@@ -141,20 +160,22 @@ input[type="file"]{display:none}
 .skin-card.dragging{opacity:.4}
 .skin-card.drag-over{border-color:var(--accent);background:rgba(74,222,128,.07)}
 .skin-card.invalid{border-color:rgba(251,191,36,.4)}
+.skin-card.checked{border-color:rgba(167,139,250,.55);background:rgba(167,139,250,.07)}
 
-.skin-card-main{display:grid;grid-template-columns:18px 64px minmax(0,1fr) auto;
-  gap:14px;align-items:center;padding:12px 14px}
+.skin-card-main{display:grid;grid-template-columns:20px 18px 64px minmax(0,1fr) auto;
+  gap:12px;align-items:center;padding:12px 14px}
+.check-wrap{display:grid;place-items:center}
+.skin-check{width:18px;height:18px;accent-color:var(--accent-3);cursor:pointer}
 .drag-handle{cursor:grab;color:var(--text-mute);font-size:15px;text-align:center;user-select:none;transition:color .2s}
 .skin-card:hover .drag-handle{color:var(--accent)}
 .drag-handle:active{cursor:grabbing}
 .preview-wrap{border-radius:10px;overflow:hidden;background:
   repeating-conic-gradient(rgba(255,255,255,.045) 0% 25%,transparent 0% 50%) 50%/12px 12px;
-  border:1px solid var(--border);display:grid;place-items:center}
+  border:1px solid var(--border);display:grid;place-items:center;cursor:zoom-in;position:relative}
 html[data-theme="light"] .preview-wrap{background:repeating-conic-gradient(rgba(0,0,0,.045) 0% 25%,transparent 0% 50%) 50%/12px 12px}
 .skin-preview{width:64px;height:128px;display:block;image-rendering:pixelated; pointer-events: none;}
 .skin-info{min-width:0;display:flex;flex-direction:column;gap:7px; cursor:text;}
 
-/* 【终极修复】：强制允许输入框选中和点击 */
 .skin-name{
   width:100%; padding:8px 11px; border-radius:9px; border:1px solid var(--border);
   background:rgba(0,0,0,.18); color:var(--text); font-size:12.5px; font-weight:600; outline:none;
@@ -172,6 +193,7 @@ html[data-theme="light"] .skin-name{background:#fff}
   background:rgba(255,255,255,.06);color:var(--text-dim);border:1px solid var(--border)}
 .tag.ok{background:rgba(74,222,128,.14);color:var(--accent);border-color:rgba(74,222,128,.32)}
 .tag.bad{background:rgba(251,191,36,.14);color:var(--warn);border-color:rgba(251,191,36,.32)}
+.tag.dup{background:rgba(167,139,250,.16);color:var(--accent-3);border-color:rgba(167,139,250,.34)}
 
 .segmented{display:inline-flex;padding:2px;border-radius:9px;background:rgba(0,0,0,.2);
   border:1px solid var(--border);gap:2px}
@@ -184,17 +206,23 @@ html[data-theme="light"] .segmented{background:rgba(16,24,40,.05)}
 .segmented.small button{font-size:10.5px;padding:4px 10px}
 
 .skin-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
-.cube-btn,.remove-btn{width:32px;height:32px;border-radius:9px;border:1px solid var(--border);
+.cube-btn,.remove-btn,.dl-btn,.icon-act{width:32px;height:32px;border-radius:9px;border:1px solid var(--border);
   background:transparent;color:var(--text-mute);cursor:pointer;transition:all .2s;
   display:grid;place-items:center;flex-shrink:0}
 .cube-btn svg{width:16px;height:16px}
-.cube-btn:hover{color:var(--accent);border-color:var(--accent);background:rgba(74,222,128,.1);transform:translateY(-1px)}
+.cube-btn:hover,.dl-btn:hover,.icon-act:hover{color:var(--accent);border-color:var(--accent);background:rgba(74,222,128,.1);transform:translateY(-1px)}
 .cube-btn.active{color:#04140a;border-color:var(--accent);
   background:linear-gradient(135deg,var(--accent),#22c55e);
   box-shadow:0 4px 14px rgba(74,222,128,.4)}
 .remove-btn{font-size:13px}
 .remove-btn:hover{color:var(--danger);border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.12);
   transform:rotate(90deg)}
+.dl-btn svg,.icon-act svg{width:15px;height:15px}
+
+.move-row{display:flex;gap:4px}
+.move-row button{width:18px;height:18px;border:none;background:transparent;color:var(--text-mute);
+  cursor:pointer;font-size:11px;line-height:1;border-radius:5px;transition:all .15s}
+.move-row button:hover{color:var(--accent);background:var(--panel-hi)}
 
 /* ==================== 3D 预览 ==================== */
 .skin-card-3d{display:none;margin:0 14px 14px;padding-top:14px;border-top:1px dashed var(--border)}
@@ -226,7 +254,7 @@ html[data-theme="light"] .p3d-stage{
 .p3d-face[data-face="top"]   { filter: brightness(1.15); }
 
 @media(max-width:520px){
-  .skin-card-main{grid-template-columns:52px minmax(0,1fr) auto;gap:11px;padding:11px}
+  .skin-card-main{grid-template-columns:16px 52px minmax(0,1fr) auto;gap:10px;padding:11px}
   .drag-handle{display:none}
   .skin-preview{width:52px;height:104px}
   .p3d-stage{height:240px}
@@ -238,11 +266,31 @@ html[data-theme="light"] .p3d-stage{
 .field:last-child{margin-bottom:0}
 .field label{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;
   color:var(--text-dim);margin-bottom:7px;letter-spacing:.2px}
-.field input[type="text"]{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--border);
+.field input[type="text"],.field select{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--border);
   background:rgba(0,0,0,.2);color:var(--text);font-size:13px;outline:none;transition:all .2s}
-html[data-theme="light"] .field input[type="text"]{background:#fff}
-.field input[type="text"]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,222,128,.14)}
+html[data-theme="light"] .field input[type="text"],html[data-theme="light"] .field select{background:#fff}
+.field input[type="text"]:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,222,128,.14)}
 .field input[type="text"]::placeholder{color:var(--text-mute)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.adv-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;
+  background:transparent;border:none;color:var(--text-dim);font-size:11.5px;font-weight:700;
+  cursor:pointer;padding:4px 0;margin:4px 0 10px;letter-spacing:.3px}
+.adv-toggle .arrow{transition:transform .25s}
+.adv-toggle.open .arrow{transform:rotate(180deg)}
+.adv-body{display:none}
+.adv-body.show{display:block;animation:cardIn .25s both}
+
+.icon-pick{display:flex;align-items:center;gap:12px;padding:10px;border:1px dashed var(--border-hi);
+  border-radius:12px;cursor:pointer;transition:all .2s}
+.icon-pick:hover{border-color:var(--accent);background:var(--panel-hi)}
+.icon-pick .ip-preview{width:48px;height:48px;border-radius:10px;overflow:hidden;flex-shrink:0;
+  border:1px solid var(--border);background:repeating-conic-gradient(rgba(255,255,255,.05) 0% 25%,transparent 0% 50%) 50%/10px 10px;
+  display:grid;place-items:center}
+.icon-pick .ip-preview img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.icon-pick .ip-txt{flex:1;min-width:0}
+.icon-pick .ip-txt b{font-size:12px;display:block}
+.icon-pick .ip-txt small{font-size:10.5px;color:var(--text-mute)}
 
 .generate-btn{width:100%;padding:16px;border-radius:14px;border:1px solid rgba(74,222,128,.5);
   background:linear-gradient(135deg,#4ade80,#22c55e);color:#04140a;
@@ -283,6 +331,8 @@ html[data-theme="light"] .result-row{background:rgba(16,24,40,.04)}
   display:flex;align-items:center;justify-content:center;gap:8px;transition:all .22s}
 .download-btn:hover{background:linear-gradient(135deg,rgba(34,211,238,.3),rgba(74,222,128,.3));
   transform:translateY(-2px);box-shadow:0 10px 28px rgba(34,211,238,.22)}
+.result-actions{display:flex;gap:8px;margin-top:8px}
+.result-actions .ghost-btn{flex:1;padding:10px}
 
 /* ==================== 历史 ==================== */
 .history-card{display:none}
@@ -322,7 +372,6 @@ html[data-theme="light"] .log-content{background:#f8f9fb}
 .log-type{font-weight:bold;flex-shrink:0;width:52px}
 .log-msg{color:#d1d5db}
 html[data-theme="light"] .log-msg{color:#374151}
-
 .log-line.info .log-type{color:#60a5fa}
 .log-line.success .log-type{color:#4ade80}
 .log-line.warn .log-type{color:#fbbf24}
@@ -365,6 +414,47 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
   cursor:pointer;transition:all .2s}
 .reset-btn:hover{background:rgba(248,113,113,.2);transform:translateY(-1px)}
 
+/* ==================== 弹窗 ==================== */
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(5px);
+  z-index:950;display:grid;place-items:center;padding:20px;
+  opacity:0;visibility:hidden;transition:all .3s}
+.modal-mask.show{opacity:1;visibility:visible}
+.modal-box{width:min(92vw,520px);max-height:84vh;display:flex;flex-direction:column;
+  background:var(--bg-soft);border:1px solid var(--border-hi);border-radius:18px;
+  box-shadow:var(--shadow);overflow:hidden;transform:translateY(16px) scale(.97);transition:all .3s cubic-bezier(.4,0,.2,1)}
+.modal-mask.show .modal-box{transform:none}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border)}
+.modal-head h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.modal-body{padding:18px;overflow-y:auto}
+.modal-foot{padding:14px 18px;border-top:1px solid var(--border);display:flex;gap:9px;justify-content:flex-end}
+.modal-foot .ghost-btn{padding:9px 15px}
+
+.json-viewer{background:#080a0f;border:1px solid var(--border);border-radius:12px;padding:13px;
+  font-family:'Consolas','Courier New',monospace;font-size:11px;line-height:1.65;overflow:auto;
+  max-height:46vh;white-space:pre;color:#d1d5db}
+html[data-theme="light"] .json-viewer{background:#f8f9fb;color:#374151}
+.json-tabs{display:flex;gap:6px;margin-bottom:10px}
+.json-tabs button{padding:6px 13px;border-radius:9px;border:1px solid var(--border);background:transparent;
+  color:var(--text-dim);font-size:11px;font-weight:600;cursor:pointer}
+.json-tabs button.active{background:rgba(74,222,128,.16);color:var(--accent);border-color:rgba(74,222,128,.32)}
+
+.help-step{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--border)}
+.help-step:last-child{border-bottom:none}
+.help-step .hs-num{width:26px;height:26px;border-radius:9px;flex-shrink:0;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:rgba(74,222,128,.16);color:var(--accent)}
+.help-step .hs-txt{font-size:12.5px;line-height:1.6}
+.help-step .hs-txt b{display:block;margin-bottom:2px}
+.help-step .hs-txt small{color:var(--text-dim)}
+
+/* ==================== 灯箱 ==================== */
+.lightbox{position:fixed;inset:0;z-index:960;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);
+  display:grid;place-items:center;opacity:0;visibility:hidden;transition:all .28s;cursor:zoom-out}
+.lightbox.show{opacity:1;visibility:visible}
+.lightbox canvas{image-rendering:pixelated;border-radius:14px;max-height:80vh;max-width:86vw;
+  box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.lightbox .lb-name{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:13px;
+  font-weight:600;color:#fff;letter-spacing:.3px}
+
 /* ==================== Toast ==================== */
 #toasts{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;
   display:flex;flex-direction:column;gap:9px;align-items:center;pointer-events:none;
@@ -378,12 +468,121 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
 .toast.warn{border-color:rgba(251,191,36,.6);color:#fbbf24}
 .toast.bad{border-color:rgba(248,113,113,.6);color:#f87171}
 
+/* ==================== 空状态 ==================== */
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:46px 20px;
+  color:var(--text-mute);text-align:center;border:1px dashed var(--border-hi);border-radius:18px}
+.empty-icon{font-size:38px;opacity:.7}
+.empty p{font-size:12.5px}
+
 /* ==================== 页脚 ==================== */
 .footer{text-align:center;padding:34px 0 10px;color:var(--text-mute);font-size:11px;letter-spacing:.3px}
 .footer b{color:var(--text-dim);font-weight:600}
+
+/* ==================== 矢量图标（统一 stroke，跟随 currentColor / 主题） ==================== */
+:root{
+  --ic-search:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E");
+  --ic-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4.5 4.5L19 7'/%3E%3C/svg%3E");
+  --ic-cross:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
+}
+.ic{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex-shrink:0;
+  fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+  pointer-events:none}
+.brand-logo .ic{width:24px;height:24px}
+.icon-btn .ic{width:19px;height:19px}
+.upload-icon .ic{width:28px;height:28px}
+.features-strip .ic{width:11px;height:11px;margin-right:5px;color:var(--accent)}
+.card-title .ic,.modal-head h3 .ic,.drawer-head h2 .ic{width:15px;height:15px;color:var(--accent)}
+.arrow .ic{width:14px;height:14px}
+.ip-preview .ic{width:20px;height:20px}
+.generate-btn .ic,.download-btn .ic{width:18px;height:18px}
+.result-icon .ic{width:20px;height:20px}
+.drawer-close .ic{width:15px;height:15px}
+.empty-icon .ic{width:34px;height:34px}
+.drag-handle .ic{width:14px;height:14px}
+.remove-btn .ic{width:14px;height:14px}
+.move-row .ic{width:11px;height:11px}
+.hs-txt small .ic{width:11px;height:11px;vertical-align:-.1em;color:var(--accent)}
+/* 搜索框：伪元素改用矢量 mask，跟随文字色 */
+.search-box::before{content:'';position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  width:15px;height:15px;background:var(--text-dim);opacity:.6;
+  -webkit-mask:var(--ic-search) center/contain no-repeat;
+  mask:var(--ic-search) center/contain no-repeat}
+/* toast：矢量状态图标（保持 textContent 赋值，无 XSS 风险） */
+.toast{display:flex;align-items:center;gap:8px}
+.toast::before{content:'';width:15px;height:15px;flex-shrink:0;background:currentColor;
+  -webkit-mask:var(--ic-check) center/contain no-repeat;
+  mask:var(--ic-check) center/contain no-repeat}
+.toast.warn::before,.toast.bad::before{-webkit-mask-image:var(--ic-cross);mask-image:var(--ic-cross)}
+
 </style>
 </head>
 <body>
+
+<!-- ========== 矢量图标库（symbol，全站复用） ========== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-palette" viewBox="0 0 24 24">
+    <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.5-.7-.5-1.1 0-1 .8-1.8 1.8-1.8h1.6A4.8 4.8 0 0 0 21 10.5C21 6.4 17 3 12 3z"/>
+    <circle cx="7.5" cy="11.5" r="1.05" fill="currentColor" stroke="none"/>
+    <circle cx="9.7" cy="7.8" r="1.05" fill="currentColor" stroke="none"/>
+    <circle cx="14.3" cy="7.5" r="1.05" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-help" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.1 1-1.1 1.8"/>
+    <path d="M12 17.2h.01" stroke-width="2.6"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24">
+    <path d="M10.6 2.4h2.8l.35 2.05c.5.14.98.34 1.43.6l1.72-1.16 1.98 1.98-1.16 1.72c.26.45.46.93.6 1.43l2.05.35v2.8l-2.05.35c-.14.5-.34.98-.6 1.43l1.16 1.72-1.98 1.98-1.72-1.16c-.45.26-.93.46-1.43.6l-.35 2.05h-2.8l-.35-2.05c-.5-.14-.98-.34-1.43-.6l-1.72 1.16-1.98-1.98 1.16-1.72a6.9 6.9 0 0 1-.6-1.43L2.4 12.6V9.8l2.05-.35c.14-.5.34-.98.6-1.43L4.07 6.3 6.05 4.32l1.72 1.16c.45-.26.93-.46 1.43-.6z" fill="currentColor" stroke="none"/>
+    <circle cx="12" cy="11.2" r="2.5" fill="none" stroke="var(--bg, #0b0e14)" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="i-contrast" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.8" fill="none"/>
+    <path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24">
+    <path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+  </symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24">
+    <path d="M12 2.4l1.9 6.7 6.7 1.9-6.7 1.9-1.9 6.7-1.9-6.7-6.7-1.9 6.7-1.9z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-box" viewBox="0 0 24 24">
+    <path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>
+  </symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/>
+    <path d="m21 16-5-5L5 20"/>
+  </symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24">
+    <path d="M12 2c3 2 5 5.5 5 9l-3 3h-4l-3-3c0-3.5 2-7 5-9z"/>
+    <circle cx="12" cy="9" r="1.6"/><path d="M9 14l-2.5 3.5L10 16M15 14l2.5 3.5L14 16"/>
+    <path d="M12 17.5V22"/><path d="m9.5 20.5 2.5-2 2.5 2"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24">
+    <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24">
+    <path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/>
+    <path d="M9 8h6M9 12h6M9 16h3"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24">
+    <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>
+  </symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24">
+    <circle cx="9" cy="6" r="1.3" fill="currentColor" stroke="none"/>
+    <circle cx="15" cy="6" r="1.3" fill="currentColor" stroke="none"/>
+    <circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+    <circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+    <circle cx="9" cy="18" r="1.3" fill="currentColor" stroke="none"/>
+    <circle cx="15" cy="18" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24">
+    <path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z"/><path d="M3 7.5l9 5 9-5"/><path d="M12 12.5v9"/>
+  </symbol>
+</svg>
 
 <div class="bg-orb orb-1"></div>
 <div class="bg-orb orb-2"></div>
@@ -393,14 +592,15 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-logo">🎨</div>
+      <div class="brand-logo"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg></div>
       <div>
         <h1 data-i18n="title">MC 皮肤包生成器</h1>
         <p>Minecraft Bedrock Edition · Skin Pack</p>
       </div>
     </div>
     <div class="topbar-actions">
-      <button class="icon-btn" id="openSettingsBtn" title="设置">⚙</button>
+      <button class="icon-btn" id="openHelpBtn" title="帮助 / 安装指南"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></button>
+      <button class="icon-btn" id="openSettingsBtn" title="外观设置"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
     </div>
   </header>
 
@@ -408,7 +608,7 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
     <!-- ========== 主列 ========== -->
     <div class="col-main">
       <label class="upload-zone" id="uploadZone" for="fileInput">
-        <div class="upload-icon">⬆</div>
+        <div class="upload-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
         <div class="upload-title" data-i18n="uploadText">点击或拖拽上传皮肤 PNG / ZIP</div>
         <div class="upload-sub" data-i18n="uploadHint">支持 64×64 · 64×32 · 128×128，可批量</div>
         <div class="upload-chips">
@@ -418,12 +618,14 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
       </label>
 
       <div class="features-strip">
-        <span>✦ <b data-i18n="f1">批量上传</b></span>
-        <span>✦ <b data-i18n="f2">尺寸校验</b></span>
-        <span>✦ <b data-i18n="f3">粗臂 / 细臂</b></span>
-        <span>✦ <b data-i18n="f4">自定义名称</b></span>
-        <span>✦ <b data-i18n="f5">3D 预览</b></span>
+        <span><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><b data-i18n="f1">批量上传</b></span>
+        <span><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><b data-i18n="f2">尺寸校验</b></span>
+        <span><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><b data-i18n="f3">粗臂 / 细臂</b></span>
+        <span><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><b data-i18n="f4">自定义名称</b></span>
+        <span><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><b data-i18n="f5">3D 预览</b></span>
       </div>
+
+      <div class="stats-strip" id="statsStrip"></div>
 
       <div class="list-header">
         <div class="list-title">
@@ -431,9 +633,24 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
           <span class="count-badge" id="skinCount">0</span>
         </div>
         <div class="list-actions">
+          <button class="ghost-btn" id="selectAllBtn" data-i18n="selectAll">全选</button>
           <button class="ghost-btn" id="autoNameBtn" data-i18n="autoName">自动命名</button>
           <button class="ghost-btn danger" id="clearAllBtn" data-i18n="clearAll">清空</button>
         </div>
+      </div>
+
+      <div class="search-row">
+        <div class="search-box">
+          <input type="text" id="searchInput" data-i18n-ph="searchPh" placeholder="搜索皮肤名称…">
+        </div>
+      </div>
+
+      <div class="bulk-bar" id="bulkBar">
+        <span class="bb-count" id="bulkCount">0</span>
+        <button class="bulk-btn" id="bulkClassic" data-i18n="bulkClassic">批量粗臂</button>
+        <button class="bulk-btn" id="bulkSlim" data-i18n="bulkSlim">批量细臂</button>
+        <button class="bulk-btn" id="bulkExport" data-i18n="bulkExport">导出 PNG</button>
+        <button class="bulk-btn danger" id="bulkDelete" data-i18n="bulkDelete">批量删除</button>
       </div>
 
       <div class="skin-list" id="skinsList"></div>
@@ -442,7 +659,7 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
     <!-- ========== 侧列 ========== -->
     <aside class="col-side">
       <div class="card">
-        <div class="card-title"><span>📦</span><span data-i18n="packSettingsTitle">皮肤包信息</span></div>
+        <div class="card-title"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span data-i18n="packSettingsTitle">皮肤包信息</span></div>
         <div class="field">
           <label><span data-i18n="packNameLabel">皮肤包名称</span></label>
           <input type="text" id="packNameInput" maxlength="60" placeholder="例如：我的皮肤合集" value="我的皮肤包">
@@ -451,10 +668,40 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
           <label><span data-i18n="packDescLabel">皮肤包简介</span></label>
           <input type="text" id="packDescInput" maxlength="120" placeholder="例如：精选皮肤合集" value="由 MC 皮肤包生成器制作">
         </div>
+
+        <button class="adv-toggle" id="advToggle">
+          <span data-i18n="advTitle">高级打包选项</span><span class="arrow"><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+        </button>
+        <div class="adv-body" id="advBody">
+          <div class="field-row">
+            <div class="field">
+              <label><span data-i18n="packVersionLabel">包版本</span></label>
+              <input type="text" id="packVersionInput" maxlength="12" placeholder="1.0.0" value="1.0.0">
+            </div>
+            <div class="field">
+              <label><span data-i18n="formatLabel">输出格式</span></label>
+              <select id="formatSelect">
+                <option value="mcpack" selected>.mcpack</option>
+                <option value="zip">.zip</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label><span data-i18n="iconLabel">自定义包图标（可选）</span></label>
+            <div class="icon-pick" id="iconPick">
+              <div class="ip-preview" id="iconPreview"><span style="opacity:.5"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></span></div>
+              <div class="ip-txt">
+                <b data-i18n="iconPickTitle">点击选择图标 PNG</b>
+                <small data-i18n="iconPickHint">留空则自动使用首张皮肤面部</small>
+              </div>
+              <input type="file" id="iconInput" accept="image/png,image/*">
+            </div>
+          </div>
+        </div>
       </div>
 
       <button class="generate-btn" id="generateBtn" disabled>
-        <span>🚀</span><span data-i18n="generateBtn">生成皮肤包</span>
+        <svg class="ic" aria-hidden="true"><use href="#i-rocket"/></svg><span data-i18n="generateBtn">生成皮肤包</span>
       </button>
 
       <div class="progress-wrap" id="progressWrap">
@@ -464,7 +711,7 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
 
       <div class="card result-card" id="resultBox">
         <div class="result-head">
-          <div class="result-icon">✓</div>
+          <div class="result-icon"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></div>
           <div class="result-title" data-i18n="resultTitle">生成成功！</div>
         </div>
         <div class="result-rows">
@@ -473,8 +720,12 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
           <div class="result-row"><span class="k" data-i18n="fileSizeLabel">文件大小</span><span class="v" id="resultSize">—</span></div>
         </div>
         <button class="download-btn" id="downloadBtn">
-          <span>⬇</span><span data-i18n="downloadBtn">下载皮肤包</span>
+          <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="downloadBtn">下载皮肤包</span>
         </button>
+        <div class="result-actions">
+          <button class="ghost-btn" id="viewJsonBtn" data-i18n="viewJson">查看配置文件</button>
+          <button class="ghost-btn" id="copyPackBtn" data-i18n="copyPackName">复制包名</button>
+        </div>
       </div>
 
       <div class="card log-card">
@@ -496,7 +747,8 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
   </div>
 
   <div class="footer">
-    <b>MC Skin Pack Generator</b> · v2.3.3 · Made for Bedrock Edition
+    <b>MC Skin Pack Generator</b> · Pro · Made for Bedrock Edition<br>
+    <span style="opacity:.75;font-size:11px">© 2026 SpecSoul · MIT License</span>
   </div>
 </div>
 
@@ -504,8 +756,8 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
 <div class="overlay" id="settingsOverlay"></div>
 <div class="drawer" id="settingsDrawer">
   <div class="drawer-head">
-    <h2><span>⚙</span><span data-i18n="drawerTitle">设置</span></h2>
-    <button class="drawer-close" id="closeSettingsBtn">✕</button>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="drawerTitle">外观设置</span></h2>
+    <button class="drawer-close" id="closeSettingsBtn"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 
   <div class="drawer-section">
@@ -522,21 +774,6 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
   <div class="drawer-section">
     <h3 data-i18n="displaySection">显示</h3>
     <div class="drawer-row">
-      <div class="lbl"><span data-i18n="fontStyleLabel">字体风格</span><small data-i18n="fontStyleHint">系统 / MC 像素</small></div>
-      <div class="segmented">
-        <button data-fontstyle="system" class="active" data-i18n="fontStyleSystem">系统</button>
-        <button data-fontstyle="mc" data-i18n="fontStyleMC">像素</button>
-      </div>
-    </div>
-    <div class="drawer-row">
-      <div class="lbl" data-i18n="fontLabel">字号</div>
-      <div class="segmented">
-        <button data-font="small" data-i18n="fontSmall">小</button>
-        <button data-font="normal" class="active" data-i18n="fontNormal">中</button>
-        <button data-font="large" data-i18n="fontLarge">大</button>
-      </div>
-    </div>
-    <div class="drawer-row">
       <div class="lbl"><span data-i18n="themeLabel">主题</span><small data-i18n="themeHint">深色 / 浅色</small></div>
       <div class="segmented">
         <button data-theme="dark" class="active" data-i18n="themeDark">深色</button>
@@ -544,9 +781,16 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
       </div>
     </div>
     <div class="drawer-row">
-      <div class="lbl"><span data-i18n="animLabel">背景动画 / 3D 自动旋转</span><small data-i18n="animHint">关闭可提升流畅度</small></div>
+      <div class="lbl"><span data-i18n="animLabel">背景动画</span><small data-i18n="animHint">关闭可提升流畅度</small></div>
       <label class="switch">
         <input type="checkbox" id="optAnimation" checked>
+        <span class="sl"></span>
+      </label>
+    </div>
+    <div class="drawer-row">
+      <div class="lbl"><span data-i18n="anim3dLabel">3D 预览自动旋转</span><small data-i18n="anim3dHint">关闭后 3D 仅在拖动时转动</small></div>
+      <label class="switch">
+        <input type="checkbox" id="optAnim3d" checked>
         <span class="sl"></span>
       </label>
     </div>
@@ -554,16 +798,76 @@ html[data-theme="light"] .switch .sl{background:rgba(16,24,40,.12)}
 
   <div class="drawer-section">
     <h3 data-i18n="dataSection">数据</h3>
+    <div class="drawer-row">
+      <div class="lbl"><span data-i18n="draftLabel">自动保存草稿</span><small data-i18n="draftHint">刷新后恢复当前皮肤列表</small></div>
+      <label class="switch">
+        <input type="checkbox" id="optDraft" checked>
+        <span class="sl"></span>
+      </label>
+    </div>
     <button class="reset-btn" id="resetSettingsBtn" data-i18n="resetBtn">重置所有设置</button>
   </div>
 </div>
 
+<!-- ========== 配置文件预览弹窗 ========== -->
+<div class="modal-mask" id="jsonModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg><span data-i18n="jsonTitle">打包配置文件</span></h3>
+      <button class="drawer-close" data-close="jsonModal"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="json-tabs">
+        <button class="active" data-json-tab="manifest">manifest.json</button>
+        <button data-json-tab="skins">skins.json</button>
+      </div>
+      <pre class="json-viewer" id="jsonViewer"></pre>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="copyJsonBtn" data-i18n="copyJson">复制当前文件</button>
+      <button class="ghost-btn primary" data-close="jsonModal" data-i18n="closeBtn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 帮助弹窗 ========== -->
+<div class="modal-mask" id="helpModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span data-i18n="helpTitle">如何导入皮肤包</span></h3>
+      <button class="drawer-close" data-close="helpModal"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body" id="helpBody"></div>
+    <div class="modal-foot">
+      <button class="ghost-btn primary" data-close="helpModal" data-i18n="closeBtn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 灯箱 ========== -->
+<div class="lightbox" id="lightbox">
+  <canvas id="lightboxCanvas" width="128" height="256"></canvas>
+  <div class="lb-name" id="lightboxName"></div>
+</div>
+
 <div id="toasts"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<!-- JSZip：本地优先；本地缺失/损坏时同步回退 CDN，保证主逻辑执行前已就绪 -->
+<script src="./jszip.min.js"></script>
+<script>
+if (typeof JSZip === 'undefined') {
+  document.write('<scr' + 'ipt src="https://fastly.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/scr' + 'ipt>');
+}
+</script>
+<script>
+if (typeof JSZip === 'undefined') {
+  document.write('<scr' + 'ipt src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"><\/scr' + 'ipt>');
+}
+</script>
 <script>
 /* ============================================================
-   MC 皮肤包生成器 · v2.3.3
+   MC 皮肤包生成器 · Pro
+   （3D 预览核心逻辑沿用原版本，未做改动）
    ============================================================ */
 
 /* ---------- i18n ---------- */
@@ -575,57 +879,60 @@ const I18N = {
     batchChip: '批量',
     f1: '批量上传', f2: '尺寸校验', f3: '粗臂 / 细臂', f4: '自定义名称', f5: '3D 预览',
     skinListTitle: '皮肤列表',
-    autoName: '自动命名',
-    clearAll: '清空',
+    autoName: '自动命名', clearAll: '清空', selectAll: '全选',
+    searchPh: '搜索皮肤名称…',
+    bulkClassic: '批量粗臂', bulkSlim: '批量细臂', bulkExport: '导出 PNG', bulkDelete: '批量删除',
     packSettingsTitle: '皮肤包信息',
-    packNameLabel: '皮肤包名称',
-    packDescLabel: '皮肤包简介',
+    packNameLabel: '皮肤包名称', packDescLabel: '皮肤包简介',
+    advTitle: '高级打包选项',
+    packVersionLabel: '包版本', engineLabel: '最低引擎版本',
+    skinTypeLabel: '皮肤类型', formatLabel: '输出格式',
+    iconLabel: '自定义包图标（可选）', iconPickTitle: '点击选择图标 PNG', iconPickHint: '留空则自动使用首张皮肤面部',
     generateBtn: '生成皮肤包',
     resultTitle: '生成成功！',
-    fileNameLabel: '文件名',
-    skinCountLabel: '皮肤数',
-    fileSizeLabel: '文件大小',
-    downloadBtn: '下载皮肤包',
-    historyTitle: '最近生成',
-    historyClear: '清空',
-    logTitle: '系统运行日志',
-    logClear: '清空',
-    drawerTitle: '设置',
-    langSection: '语言 / Language',
-    langLabel: '界面语言',
+    fileNameLabel: '文件名', skinCountLabel: '皮肤数', fileSizeLabel: '文件大小',
+    downloadBtn: '下载皮肤包', viewJson: '查看配置文件', copyPackName: '复制包名',
+    historyTitle: '最近生成', historyClear: '清空',
+    logTitle: '系统运行日志', logClear: '清空',
+    drawerTitle: '外观设置',
+    langSection: '语言 / Language', langLabel: '界面语言',
     displaySection: '显示',
-    fontStyleLabel: '字体风格', fontStyleHint: '系统 / MC 像素',
-    fontStyleSystem: '系统', fontStyleMC: '像素',
-    fontLabel: '字号', fontSmall: '小', fontNormal: '中', fontLarge: '大',
     themeLabel: '主题', themeHint: '深色 / 浅色', themeDark: '深色', themeLight: '浅色',
-    animLabel: '背景动画 / 3D 自动旋转', animHint: '关闭可提升流畅度',
+    animLabel: '背景动画', animHint: '关闭可提升流畅度',
+    anim3dLabel: '3D 预览自动旋转', anim3dHint: '关闭后 3D 仅在拖动时转动',
+    drag3dHintOff: '拖动可旋转（自动旋转已关闭）',
     dataSection: '数据', resetBtn: '重置所有设置',
+    draftLabel: '自动保存草稿', draftHint: '刷新后恢复当前皮肤列表',
+    jsonTitle: '打包配置文件', copyJson: '复制当前文件', closeBtn: '关闭',
+    helpTitle: '如何导入皮肤包',
     skinNamePlaceholder: '输入皮肤名称',
     sizeOk: '尺寸合法', sizeWarn: '尺寸非法',
     bodyTypeClassic: '粗臂', bodyTypeSlim: '细臂',
     emptyList: '还没有皮肤，先上传几张吧',
+    emptySearch: '没有匹配名称的皮肤',
     noValidSkin: '请至少上传一张尺寸合法的皮肤',
     noSkin: '请先上传皮肤',
-    preparing: '准备中…',
-    packing: '打包中…',
-    done: '完成！',
-    generatingManifest: '写入 manifest.json…',
-    generatingSkins: '写入 skins.json…',
-    generatingTextures: '写入皮肤贴图…',
-    generatingTexts: '写入语言文件…',
-    imgTooBig: '图片过大，请控制在 5MB 以内',
-    notImage: '不是有效的图片文件',
-    addedSkins: '已添加 {n} 张皮肤',
-    cleared: '已清空列表',
-    autoNamed: '已自动重命名',
-    resetConfirm: '确定要重置所有设置吗？',
-    clearConfirm: '确定要清空全部皮肤吗？',
-    historyClearConfirm: '清空所有历史记录？',
-    historyCount: '{n} 张',
-    downloadReady: '文件已开始下载',
-    zipError: 'ZIP 解压失败',
+    preparing: '准备中…', packing: '打包中…', done: '完成！',
+    generatingManifest: '写入 manifest.json…（皮肤包清单）', generatingSkins: '写入 skins.json…（皮肤列表）',
+    generatingTextures: '写入皮肤贴图…', generatingTexts: '写入语言文件…',
+    imgTooBig: '图片过大，请控制在 5MB 以内', notImage: '不是有效的图片文件',
+    addedSkins: '已添加 {n} 张皮肤', cleared: '已清空列表', autoNamed: '已自动重命名',
+    resetConfirm: '确定要重置所有设置吗？', clearConfirm: '确定要清空全部皮肤吗？',
+    historyClearConfirm: '清空所有历史记录？', historyCount: '{n} 张',
+    downloadReady: '文件已开始下载', zipError: 'ZIP 解压失败',
     invalidSkinWarn: '有 {n} 张皮肤尺寸非法，已自动跳过',
     drag3dHint: '拖动旋转 · 松手自动旋转',
+    statTotal: '共', statValid: '合法', statSlim: '细臂',
+    duplicateSkin: '重复',
+    copied: '已复制到剪贴板', copyFail: '复制失败，请手动复制',
+    jsonCopied: '配置文件已复制',
+    bulkNoSelect: '请先勾选要操作的皮肤',
+    bulkDeleted: '已删除 {n} 张皮肤', bulkTypeSet: '已将 {n} 张设为{type}',
+    bulkExportDone: '已导出 {n} 张 PNG',
+    iconLoaded: '自定义图标已应用',
+    draftRestored: '已恢复上次未完成的草稿', draftDisabled: '草稿保存已关闭',
+    invalidVersion: '版本号格式无效，已使用 1.0.0',
+    exportSingle: '导出单张皮肤', zoomView: '点击放大预览',
     logStart: '系统初始化完成，等待上传...',
     logReceive: '接收到 {n} 个文件',
     logZipStart: '正在解压 ZIP: {name}',
@@ -636,16 +943,20 @@ const I18N = {
     logRemoved: '移除了皮肤: {name}',
     logBodyType: '皮肤 [{name}] 手臂类型切换为: {type}',
     logGenerateStart: '开始生成皮肤包...',
-    logManifest: '生成 manifest.json (UUID: {uuid})',
+    logManifest: '生成 manifest.json（skin_pack / format_version=1，无 min_engine_version），UUID: {uuid}',
     logTex: '写入贴图: {name}',
     logSkinsJson: '生成 skins.json，包含 {n} 个皮肤',
     logLang: '生成语言文件 (zh_CN.lang / en_US.lang)',
-    logCompress: '正在压缩为 .mcpack 文件...',
+    logCompress: '正在压缩为包文件...',
     logSuccess: '生成成功！文件大小: {size}',
     logError: '生成失败: {msg}',
     logDownload: '触发下载: {name}',
     logSetting: '设置已更新: {key}',
-    logReset: '系统设置已重置'
+    logReset: '系统设置已重置',
+    logDup: '检测到重复皮肤: {name}',
+    help1t: '下载皮肤包', help1d: '生成后点击「下载皮肤包」，得到 .mcpack（或 .zip）文件。',
+    help2t: '导入游戏', help2d: '手机：点击文件选择用 Minecraft 打开；电脑：把文件拖进游戏窗口，或放入 skins 目录对应的导入流程。',
+    help3t: '选择皮肤', help3d: '进入游戏 <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg> 皮肤外观 <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg> 已拥有/皮肤包，即可看到包内全部皮肤并穿戴。'
   },
   en: {
     title: 'MC Skin Pack Generator',
@@ -654,57 +965,60 @@ const I18N = {
     batchChip: 'Batch',
     f1: 'Batch upload', f2: 'Size check', f3: 'Classic / Slim', f4: 'Custom names', f5: '3D Preview',
     skinListTitle: 'Skins',
-    autoName: 'Auto Name',
-    clearAll: 'Clear',
+    autoName: 'Auto Name', clearAll: 'Clear', selectAll: 'Select All',
+    searchPh: 'Search skin name…',
+    bulkClassic: 'Batch Classic', bulkSlim: 'Batch Slim', bulkExport: 'Export PNG', bulkDelete: 'Delete',
     packSettingsTitle: 'Pack Info',
-    packNameLabel: 'Pack Name',
-    packDescLabel: 'Pack Description',
+    packNameLabel: 'Pack Name', packDescLabel: 'Pack Description',
+    advTitle: 'Advanced Pack Options',
+    packVersionLabel: 'Pack Version', engineLabel: 'Min Engine',
+    skinTypeLabel: 'Skin Type', formatLabel: 'Format',
+    iconLabel: 'Custom Pack Icon (optional)', iconPickTitle: 'Click to pick PNG icon', iconPickHint: 'Leave empty to use the first face',
     generateBtn: 'Generate Skin Pack',
     resultTitle: 'Success!',
-    fileNameLabel: 'File',
-    skinCountLabel: 'Skins',
-    fileSizeLabel: 'Size',
-    downloadBtn: 'Download Pack',
-    historyTitle: 'Recent',
-    historyClear: 'Clear',
-    logTitle: 'System Log',
-    logClear: 'Clear',
-    drawerTitle: 'Settings',
-    langSection: 'Language',
-    langLabel: 'Language',
+    fileNameLabel: 'File', skinCountLabel: 'Skins', fileSizeLabel: 'Size',
+    downloadBtn: 'Download Pack', viewJson: 'View Config', copyPackName: 'Copy Pack Name',
+    historyTitle: 'Recent', historyClear: 'Clear',
+    logTitle: 'System Log', logClear: 'Clear',
+    drawerTitle: 'Appearance',
+    langSection: 'Language', langLabel: 'Language',
     displaySection: 'Display',
-    fontStyleLabel: 'Font Style', fontStyleHint: 'System / MC Pixel',
-    fontStyleSystem: 'System', fontStyleMC: 'Pixel',
-    fontLabel: 'Font Size', fontSmall: 'S', fontNormal: 'M', fontLarge: 'L',
     themeLabel: 'Theme', themeHint: 'Dark / Light', themeDark: 'Dark', themeLight: 'Light',
-    animLabel: 'Background Animation / 3D Spin', animHint: 'Disable for performance',
+    animLabel: 'Background Animation', animHint: 'Disable for performance',
+    anim3dLabel: '3D Auto-Rotate', anim3dHint: 'When off, 3D only spins while dragging',
+    drag3dHintOff: 'Drag to rotate (auto-spin off)',
     dataSection: 'Data', resetBtn: 'Reset All Settings',
+    draftLabel: 'Auto-save Draft', draftHint: 'Restore list after refresh',
+    jsonTitle: 'Pack Config Files', copyJson: 'Copy Current File', closeBtn: 'Close',
+    helpTitle: 'How to Import the Pack',
     skinNamePlaceholder: 'Skin name',
     sizeOk: 'Valid', sizeWarn: 'Invalid',
     bodyTypeClassic: 'Classic', bodyTypeSlim: 'Slim',
     emptyList: 'No skins yet — upload some first',
+    emptySearch: 'No skins match the name',
     noValidSkin: 'Upload at least one valid skin',
     noSkin: 'Please upload skins first',
-    preparing: 'Preparing…',
-    packing: 'Packing…',
-    done: 'Done!',
-    generatingManifest: 'Writing manifest.json…',
-    generatingSkins: 'Writing skins.json…',
-    generatingTextures: 'Writing textures…',
-    generatingTexts: 'Writing language files…',
-    imgTooBig: 'Image too large (max 5MB)',
-    notImage: 'Not a valid image file',
-    addedSkins: '{n} skin(s) added',
-    cleared: 'List cleared',
-    autoNamed: 'Auto-named',
-    resetConfirm: 'Reset all settings?',
-    clearConfirm: 'Clear all skins?',
-    historyClearConfirm: 'Clear all history?',
-    historyCount: '{n} skins',
-    downloadReady: 'Download started',
-    zipError: 'Failed to extract ZIP',
+    preparing: 'Preparing…', packing: 'Packing…', done: 'Done!',
+    generatingManifest: 'Writing manifest.json…', generatingSkins: 'Writing skins.json…',
+    generatingTextures: 'Writing textures…', generatingTexts: 'Writing language files…',
+    imgTooBig: 'Image too large (max 5MB)', notImage: 'Not a valid image file',
+    addedSkins: '{n} skin(s) added', cleared: 'List cleared', autoNamed: 'Auto-named',
+    resetConfirm: 'Reset all settings?', clearConfirm: 'Clear all skins?',
+    historyClearConfirm: 'Clear all history?', historyCount: '{n} skins',
+    downloadReady: 'Download started', zipError: 'Failed to extract ZIP',
     invalidSkinWarn: '{n} invalid skin(s) skipped',
     drag3dHint: 'Drag to rotate · Auto-spin when idle',
+    statTotal: 'Total', statValid: 'Valid', statSlim: 'Slim',
+    duplicateSkin: 'Dup',
+    copied: 'Copied to clipboard', copyFail: 'Copy failed, please copy manually',
+    jsonCopied: 'Config copied',
+    bulkNoSelect: 'Select skins first',
+    bulkDeleted: 'Deleted {n} skin(s)', bulkTypeSet: 'Set {n} skin(s) to {type}',
+    bulkExportDone: 'Exported {n} PNG(s)',
+    iconLoaded: 'Custom icon applied',
+    draftRestored: 'Draft restored', draftDisabled: 'Draft saving off',
+    invalidVersion: 'Invalid version, using 1.0.0',
+    exportSingle: 'Export single skin', zoomView: 'Click to zoom',
     logStart: 'System initialized, waiting for upload...',
     logReceive: 'Received {n} file(s)',
     logZipStart: 'Extracting ZIP: {name}',
@@ -715,34 +1029,42 @@ const I18N = {
     logRemoved: 'Removed skin: {name}',
     logBodyType: 'Skin [{name}] arm type changed to: {type}',
     logGenerateStart: 'Starting skin pack generation...',
-    logManifest: 'Generated manifest.json (UUID: {uuid})',
+    logManifest: 'Generated manifest.json (skin_pack / format_version 1, no min_engine_version), UUID: {uuid}',
     logTex: 'Writing texture: {name}',
     logSkinsJson: 'Generated skins.json with {n} skin(s)',
     logLang: 'Generated language files (zh_CN.lang / en_US.lang)',
-    logCompress: 'Compressing to .mcpack...',
+    logCompress: 'Compressing pack file...',
     logSuccess: 'Success! File size: {size}',
     logError: 'Generation failed: {msg}',
     logDownload: 'Triggered download: {name}',
     logSetting: 'Settings updated: {key}',
-    logReset: 'All settings reset'
+    logReset: 'All settings reset',
+    logDup: 'Duplicate skin detected: {name}',
+    help1t: 'Download the pack', help1d: 'Click "Download Pack" to get a .mcpack (or .zip) file.',
+    help2t: 'Import into the game', help2d: 'Mobile: open the file with Minecraft. Desktop: drag the file into the game window.',
+    help3t: 'Pick a skin', help3d: 'In-game <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg> Character <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg> Owned / Skin Packs, then wear any skin inside.'
   }
 };
 
 /* ---------- 状态 ---------- */
 const SETTINGS_KEY = 'mcsp_settings_v3';
 const HISTORY_KEY  = 'mcsp_history_v3';
+const DRAFT_KEY     = 'mcsp_draft_v3';
 const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 
-const state = { skins: [], lang: 'zh', generating: false };
+const state = { skins: [], lang: 'zh', generating: false, search: '', selected: new Set() };
 let packBlob = null;
 let packFileName = '';
+let packConfigPreview = null;   // 保存最近一次 manifest/skins 文本供预览
+let customIconDataUrl = null;
 let dragIndex = null;
 let logCount = 0;
+let jsonTab = 'manifest';
 
 /* ---------- 工具 ---------- */
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const t = k => (I18N[state.lang] && I18N[state.lang][k]) || k;
+const t = k => (I18N[state.lang] && I18N[state.lang][k]) || (I18N.en && I18N.en[k]) || k;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
@@ -770,6 +1092,18 @@ function sanitizeFileName(name) {
 function isAnimOn() {
   return document.documentElement.getAttribute('data-anim') !== 'off';
 }
+function isAnim3dOn() {
+  return document.documentElement.getAttribute('data-anim3d') !== 'off';
+}
+function isValidVersion(v) {
+  return /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test((v || '').trim());
+}
+function downloadDataURL(dataUrl, filename) {
+  const a = document.createElement('a');
+  a.href = dataUrl; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); }, 150);
+}
 
 /* ---------- Toast & Log ---------- */
 function toast(msg, type = '') {
@@ -788,20 +1122,14 @@ function toast(msg, type = '') {
 function addLog(type, msg) {
   const box = $('#logContent');
   if (!box) return;
-
   const time = new Date().toLocaleTimeString('en-US', { hour12: false });
   const el = document.createElement('div');
   el.className = `log-line ${type.toLowerCase()}`;
   el.innerHTML = `<span class="log-time">[${time}]</span><span class="log-type">[${type}]</span><span class="log-msg">${esc(msg)}</span>`;
-
   box.appendChild(el);
   box.scrollTop = box.scrollHeight;
-
   logCount++;
-  if (logCount > 100) {
-    box.removeChild(box.firstChild);
-    logCount--;
-  }
+  if (logCount > 100) { box.removeChild(box.firstChild); logCount--; }
 }
 
 /* ============================================================
@@ -820,26 +1148,32 @@ function applySettings() {
   state.lang = s.lang || 'zh';
 
   const html = document.documentElement;
-  html.setAttribute('data-fontstyle', s.fontstyle || 'system');
-  html.setAttribute('data-fontsize', s.fontsize || 'normal');
   html.setAttribute('data-theme', s.theme || 'dark');
   html.setAttribute('data-anim', s.anim === false ? 'off' : 'on');
+  html.setAttribute('data-anim3d', s.anim3d === false ? 'off' : 'on');
   html.setAttribute('lang', state.lang === 'zh' ? 'zh-CN' : 'en');
 
   $$('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === state.lang));
-  $$('[data-fontstyle]').forEach(b => b.classList.toggle('active', b.dataset.fontstyle === (s.fontstyle || 'system')));
-  $$('[data-font]').forEach(b => b.classList.toggle('active', b.dataset.font === (s.fontsize || 'normal')));
   $$('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === (s.theme || 'dark')));
   $('#optAnimation').checked = s.anim !== false;
+  $('#optAnim3d').checked = s.anim3d !== false;
+  $('#optDraft').checked = s.draft !== false;
 
   applyI18n();
   renderSkinList();
+  // 若刚打开 3D 自转，恢复所有已展开预览的旋转
+  if (isAnim3dOn()) state.skins.forEach(sk => { if (sk._3dResume) sk._3dResume(); });
 }
 function applyI18n() {
   $$('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     const txt = t(key);
     if (txt && el.textContent !== txt) el.textContent = txt;
+  });
+  $$('[data-i18n-ph]').forEach(el => {
+    const key = el.getAttribute('data-i18n-ph');
+    const txt = t(key);
+    if (txt) el.placeholder = txt;
   });
 }
 
@@ -877,7 +1211,7 @@ function renderSkinPreview(canvas, img, bodyType) {
 }
 
 /* ============================================================
-   3D 预览 · UV 定义 (64×64 基准)
+   3D 预览 · UV 定义 (64×64 基准) —— 原版本保留
    ============================================================ */
 const UV = {
   head: {
@@ -912,20 +1246,20 @@ const UV = {
 
 function cropFaceDataURL(img, uv, scale, flip, overlayUV) {
   const [u, v, w, h] = uv;
-  const exportScale = 16; 
+  const exportScale = 16;
   const c = document.createElement('canvas');
   c.width = w * exportScale;
   c.height = h * exportScale;
   const ctx = c.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-  
-  if (flip) { 
-    ctx.translate(w * exportScale, 0); 
-    ctx.scale(-1, 1); 
+
+  if (flip) {
+    ctx.translate(w * exportScale, 0);
+    ctx.scale(-1, 1);
   }
-  
+
   ctx.drawImage(img, u * scale, v * scale, w * scale, h * scale, 0, 0, w * exportScale, h * exportScale);
-  
+
   if (overlayUV) {
     const [ou, ov] = overlayUV;
     ctx.drawImage(img, ou * scale, ov * scale, w * scale, h * scale, 0, 0, w * exportScale, h * exportScale);
@@ -934,10 +1268,10 @@ function cropFaceDataURL(img, uv, scale, flip, overlayUV) {
 }
 
 /* ============================================================
-   3D 预览 · 构建器
+   3D 预览 · 构建器 —— 原版本保留
    ============================================================ */
 function create3DViewer(skin) {
-  const U = 6; 
+  const U = 6;
   const img = skin.img;
   const scale = img.naturalWidth >= 128 ? 2 : 1;
   const legacy = img.naturalHeight <= 32;
@@ -1045,14 +1379,26 @@ function create3DViewer(skin) {
 
   let rafId = null;
   let running = true;
-  const loop = () => {
+  let lastT = 0;
+  const loop = (ts = 0) => {
     if (!running) return;
-    if (isAnimOn() && !dragging) {
-      rotY += 0.35;
+    // 仅在动画开关打开且未拖拽时自转；关闭时挂起，避免空转
+    if (isAnim3dOn() && !dragging) {
+      const dt = lastT ? Math.min(32, ts - lastT) : 16;
+      rotY += 0.02 * dt;               // 与帧率无关的自转速度
       skin._rotY = rotY;
       applyRotation();
+      rafId = requestAnimationFrame(loop);
+    } else {
+      rafId = null;                    // 暂停，等待外部 resume
     }
-    rafId = requestAnimationFrame(loop);
+    lastT = ts;
+  };
+  const resume = () => {
+    if (rafId == null && running && isAnim3dOn() && !skin._3dStopped) {
+      lastT = 0;
+      rafId = requestAnimationFrame(loop);
+    }
   };
   rafId = requestAnimationFrame(loop);
 
@@ -1063,10 +1409,34 @@ function create3DViewer(skin) {
 
   const stop = () => {
     running = false;
+    skin._3dStopped = true;
     if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
   };
 
-  return { element: stage, stop };
+  // 拖拽结束/动画开关变化时，若处于展开状态则恢复自转
+  const onUpResume = () => { if (!dragging) resume(); };
+  stage.addEventListener('pointerup', onUpResume);
+  stage.addEventListener('pointercancel', onUpResume);
+
+  return { element: stage, stop, resume };
+}
+
+function mount3D(skin, card) {
+  const box = card.querySelector('.skin-card-3d');
+  const btn = card.querySelector('.cube-btn');
+  if (!box || !btn) return;
+  skin.expanded3d = true;
+  skin._3dStopped = false;          // 重建时清掉旧 viewer 留下的停止标记
+  btn.classList.add('active');
+  box.classList.add('show');
+  box.innerHTML = '';
+  const viewer = create3DViewer(skin);
+  box.appendChild(viewer.element);
+  skin._3dStop = viewer.stop;
+  skin._3dResume = viewer.resume;
+  const hintEl = viewer.element.querySelector('.p3d-hint');
+  if (hintEl) hintEl.textContent = isAnim3dOn() ? t('drag3dHint') : t('drag3dHintOff');
 }
 
 function toggle3D(skin, card) {
@@ -1080,14 +1450,9 @@ function toggle3D(skin, card) {
     box.innerHTML = '';
     btn.classList.remove('active');
     if (skin._3dStop) { skin._3dStop(); skin._3dStop = null; }
+    skin._3dResume = null;
   } else {
-    skin.expanded3d = true;
-    btn.classList.add('active');
-    box.classList.add('show');
-    box.innerHTML = '';
-    const viewer = create3DViewer(skin);
-    box.appendChild(viewer.element);
-    skin._3dStop = viewer.stop;
+    mount3D(skin, card);
   }
 }
 
@@ -1118,12 +1483,15 @@ async function addSkinFromFile(file) {
   const { dataUrl, img } = await fileToImage(file);
   const w = img.naturalWidth, h = img.naturalHeight;
   const valid = (w === 64 && h === 64) || (w === 128 && h === 128) || (w === 64 && h === 32);
-  
+
+  const dup = state.skins.some(s => s.dataUrl === dataUrl);
+  if (dup) addLog('WARN', t('logDup').replace('{name}', file.name));
+
   addLog(valid ? 'INFO' : 'WARN', t('logParseImg').replace('{name}', file.name).replace('{w}', w).replace('{h}', h));
-  
+
   state.skins.push({
     id: 'sk_' + Math.random().toString(36).slice(2, 9),
-    dataUrl, img, width: w, height: h, valid,
+    dataUrl, img, width: w, height: h, valid, dup,
     name: file.name.replace(/\.[^/.]+$/, ''),
     bodyType: 'classic',
     expanded3d: false
@@ -1171,6 +1539,7 @@ async function handleFiles(files) {
     addLog('SUCCESS', t('logAddedSkins').replace('{n}', added));
     toast(t('addedSkins').replace('{n}', added), 'ok');
   }
+  scheduleSaveDraft();
 }
 
 /* ============================================================
@@ -1181,44 +1550,83 @@ function updateGenerateBtn() {
   $('#generateBtn').disabled = valid === 0 || state.generating;
 }
 
-const CUBE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z"/>
-  <path d="M3 7.5l9 5 9-5"/>
-  <path d="M12 12.5v9"/>
-</svg>`;
+function markDuplicates() {
+  const seen = new Set();
+  state.skins.forEach(s => {
+    if (seen.has(s.dataUrl)) s.dup = true;
+    else { seen.add(s.dataUrl); s.dup = false; }
+  });
+}
+
+function renderStats() {
+  const total = state.skins.length;
+  const valid = state.skins.filter(s => s.valid).length;
+  const slim = state.skins.filter(s => s.bodyType === 'slim').length;
+  $('#statsStrip').innerHTML = `
+    <span class="stat-chip">${t('statTotal')} <b>${total}</b></span>
+    <span class="stat-chip ok">${t('statValid')} <b>${valid}</b></span>
+    <span class="stat-chip warn">${t('statSlim')} <b>${slim}</b></span>`;
+}
+
+function renderBulkBar() {
+  const n = state.selected.size;
+  const bar = $('#bulkBar');
+  bar.classList.toggle('show', n > 0);
+  $('#bulkCount').textContent = t('historyCount').replace('{n}', n);
+}
+
+const CUBE_SVG = `<svg class="ic" aria-hidden="true"><use href="#i-cube"/></svg>`;
+const DL_SVG   = `<svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>`;
+
+function visibleSkins() {
+  const q = state.search.trim().toLowerCase();
+  if (!q) return state.skins;
+  return state.skins.filter(s => (s.name || '').toLowerCase().includes(q));
+}
 
 function renderSkinList() {
-  state.skins.forEach(s => { if (s._3dStop) { s._3dStop(); s._3dStop = null; } });
+  // 列表重建前先停掉旧 3D 的动画循环，避免 detached DOM 仍在跑 rAF
+  state.skins.forEach(s => {
+    if (s._3dStop) { s._3dStop(); s._3dStop = null; }
+    s._3dResume = null;
+  });
+  markDuplicates();
 
   const list = $('#skinsList');
   list.innerHTML = '';
   $('#skinCount').textContent = state.skins.length;
+  renderStats();
+  renderBulkBar();
   updateGenerateBtn();
 
+  const visible = visibleSkins();
   if (!state.skins.length) {
-    list.innerHTML = `<div class="empty">
-      <div class="empty-icon">🖼</div>
-      <p>${t('emptyList')}</p>
-    </div>`;
+    list.innerHTML = `<div class="empty"><div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></div><p>${t('emptyList')}</p></div>`;
+    return;
+  }
+  if (!visible.length) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></div><p>${t('emptySearch')}</p></div>`;
     return;
   }
 
-  state.skins.forEach((skin, i) => {
+  visible.forEach(skin => {
+    const i = state.skins.indexOf(skin);
     const card = document.createElement('div');
-    card.className = 'skin-card' + (skin.valid ? '' : ' invalid');
+    card.className = 'skin-card' + (skin.valid ? '' : ' invalid') + (state.selected.has(skin.id) ? ' checked' : '');
     card.dataset.index = i;
 
     card.innerHTML = `
       <div class="skin-card-main">
-        <div class="drag-handle" title="拖动排序">⠿</div>
-        <div class="preview-wrap"><canvas class="skin-preview" width="64" height="128"></canvas></div>
+        <div class="check-wrap"><input type="checkbox" class="skin-check" ${state.selected.has(skin.id) ? 'checked' : ''}></div>
+        <div class="drag-handle" title="拖动排序"><svg class="ic" aria-hidden="true"><use href="#i-grip"/></svg></div>
+        <div class="preview-wrap" title="${t('zoomView')}"><canvas class="skin-preview" width="64" height="128"></canvas></div>
         <div class="skin-info">
           <input class="skin-name" type="text" maxlength="48"
                  value="${esc(skin.name)}" placeholder="${t('skinNamePlaceholder')}">
           <div class="skin-tags">
             <span class="tag ${skin.valid ? 'ok' : 'bad'}">${skin.width}×${skin.height}</span>
             <span class="tag ${skin.valid ? 'ok' : 'bad'}">${skin.valid ? t('sizeOk') : t('sizeWarn')}</span>
+            ${skin.dup ? `<span class="tag dup">${t('duplicateSkin')}</span>` : ''}
           </div>
           <div class="segmented small">
             <button data-type="classic" class="${skin.bodyType === 'classic' ? 'active' : ''}">${t('bodyTypeClassic')}</button>
@@ -1227,7 +1635,12 @@ function renderSkinList() {
         </div>
         <div class="skin-actions">
           <button class="cube-btn ${skin.expanded3d ? 'active' : ''}" title="3D 预览">${CUBE_SVG}</button>
-          <button class="remove-btn" title="移除">✕</button>
+          <button class="dl-btn" title="${t('exportSingle')}">${DL_SVG}</button>
+          <button class="remove-btn" title="移除"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+          <div class="move-row">
+            <button class="move-up" title="上移"><svg class="ic" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+            <button class="move-down" title="下移"><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+          </div>
         </div>
       </div>
       <div class="skin-card-3d"></div>
@@ -1236,22 +1649,17 @@ function renderSkinList() {
     renderSkinPreview(card.querySelector('canvas'), skin.img, skin.bodyType);
 
     const nameInput = card.querySelector('.skin-name');
-    nameInput.addEventListener('input', e => { skin.name = e.target.value; });
-
-    // 【终极修复方案】
-    // 很多时候由于父级是 Grid 布局，导致触摸事件无法精准命中 input
-    // 咱们直接给 input 强行加一发 focus
-    nameInput.addEventListener('click', function(e) {
-      e.stopPropagation(); // 阻止冒泡到卡片
-      this.focus();        // 强行获取焦点，唤醒键盘
-    });
-
-    // 同时，如果你点到输入框周围的空白处（skin-info区域），也帮它聚焦
+    nameInput.addEventListener('input', e => { skin.name = e.target.value; scheduleSaveDraft(); });
+    nameInput.addEventListener('click', function(e) { e.stopPropagation(); this.focus(); });
     const infoDiv = card.querySelector('.skin-info');
     infoDiv.addEventListener('click', function(e) {
-      if (e.target !== nameInput && !e.target.closest('.segmented')) {
-        nameInput.focus();
-      }
+      if (e.target !== nameInput && !e.target.closest('.segmented')) nameInput.focus();
+    });
+
+    card.querySelector('.skin-check').addEventListener('change', e => {
+      if (e.target.checked) state.selected.add(skin.id); else state.selected.delete(skin.id);
+      card.classList.toggle('checked', e.target.checked);
+      renderBulkBar();
     });
 
     card.querySelectorAll('.segmented button').forEach(btn => {
@@ -1270,24 +1678,34 @@ function renderSkinList() {
           box.appendChild(viewer.element);
           skin._3dStop = viewer.stop;
         }
+        scheduleSaveDraft();
       });
     });
 
-    card.querySelector('.cube-btn').addEventListener('click', e => {
-      e.stopPropagation();
-      toggle3D(skin, card);
+    card.querySelector('.cube-btn').addEventListener('click', e => { e.stopPropagation(); toggle3D(skin, card); });
+
+    card.querySelector('.dl-btn').addEventListener('click', () => {
+      downloadDataURL(skin.dataUrl, sanitizeFileName(skin.name) + '.png');
+      addLog('INFO', t('logDownload').replace('{name}', sanitizeFileName(skin.name) + '.png'));
+      toast(t('downloadReady'), 'ok');
     });
+
+    card.querySelector('.preview-wrap').addEventListener('click', () => openLightbox(skin));
 
     card.querySelector('.remove-btn').addEventListener('click', () => {
       if (skin._3dStop) { skin._3dStop(); skin._3dStop = null; }
       addLog('INFO', t('logRemoved').replace('{name}', skin.name));
+      state.selected.delete(skin.id);
       state.skins = state.skins.filter(s => s.id !== skin.id);
       renderSkinList();
+      scheduleSaveDraft();
     });
+
+    card.querySelector('.move-up').addEventListener('click', () => moveSkin(skin, -1));
+    card.querySelector('.move-down').addEventListener('click', () => moveSkin(skin, 1));
 
     if (!isTouchDevice) {
       card.draggable = true;
-      
       card.addEventListener('dragstart', e => {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' ||
             e.target.closest('.skin-card-3d') || e.target.closest('.p3d-stage')) {
@@ -1317,85 +1735,216 @@ function renderSkinList() {
         state.skins.splice(i, 0, moved);
         dragIndex = null;
         renderSkinList();
+        scheduleSaveDraft();
       });
     }
 
     list.appendChild(card);
-
-    if (skin.expanded3d) {
-      toggle3D(skin, card);
-    }
+    if (skin.expanded3d) mount3D(skin, card);
   });
 }
+
+function moveSkin(skin, dir) {
+  const i = state.skins.indexOf(skin);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= state.skins.length) return;
+  [state.skins[i], state.skins[j]] = [state.skins[j], state.skins[i]];
+  renderSkinList();
+  scheduleSaveDraft();
+}
+
+/* ============================================================
+   灯箱
+   ============================================================ */
+function openLightbox(skin) {
+  const lb = $('#lightbox');
+  const canvas = $('#lightboxCanvas');
+  canvas.width = 128; canvas.height = 256;
+  renderSkinPreview(canvas, skin.img, skin.bodyType);
+  $('#lightboxName').textContent = skin.name || skin.id;
+  lb.classList.add('show');
+}
+function closeLightbox() { $('#lightbox').classList.remove('show'); }
 
 /* ============================================================
    打包
    ============================================================ */
+/* 将皮肤贴图规范化为基岩版 skin_pack 友好格式：
+   - 统一输出 64×64（64×32 旧皮肤绘制到上半区，缺失的第二层等同透明，避免模型错乱）
+   - 清理半透明像素：alpha ≤ 25 视为全透明，其余强制不透明（基岩版对中间透明度渲染异常）
+   返回 PNG 的 dataURL；失败时回退原图 dataUrl */
+function normalizeSkinTexture(skin) {
+  return new Promise(resolve => {
+    try {
+      const img = skin.img;
+      const srcW = img.naturalWidth, srcH = img.naturalHeight;
+      const outW = 64, outH = 64;
+      const c = document.createElement('canvas');
+      c.width = outW; c.height = outH;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, outW, outH);
+      ctx.drawImage(img, 0, 0, srcW, srcH, 0, 0, Math.min(srcW, outW), Math.min(srcH, outH));
+      const id = ctx.getImageData(0, 0, outW, outH);
+      const d = id.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3];
+        if (a <= 25) d[i + 3] = 0;
+        else if (a < 255) d[i + 3] = 255;
+      }
+      ctx.putImageData(id, 0, 0);
+      resolve(c.toDataURL('image/png'));
+    } catch (e) {
+      resolve(skin.dataUrl);
+    }
+  });
+}
+
 function makePackIcon(img) {
   return new Promise(resolve => {
     const c = document.createElement('canvas');
     c.width = 128; c.height = 128;
     const ctx = c.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-
     const g = ctx.createLinearGradient(0, 0, 128, 128);
-    g.addColorStop(0, '#1b2432');
-    g.addColorStop(1, '#0d1219');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 128);
-
+    g.addColorStop(0, '#1b2432'); g.addColorStop(1, '#0d1219');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
     const sc = img.naturalWidth >= 128 ? 2 : 1;
     ctx.drawImage(img, 8 * sc, 8 * sc, 8 * sc, 8 * sc, 16, 16, 96, 96);
-
     c.toBlob(b => resolve(b), 'image/png');
   });
 }
 
+function makeCustomIcon(dataUrl) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, 0, 0, 128, 128);
+      c.toBlob(b => resolve(b), 'image/png');
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+}
+
+// 【修复】把包名规范化为合法的 serialize_name：仅 [A-Za-z0-9_]，非空，不以数字开头，长度 1-40
+function normalizeSerializeName(raw) {
+  const CJK = /[\u4e00-\u9fa5]/;
+  let str = String(raw == null ? '' : raw).trim();
+  // 含中文时不直接丢弃：转成拼音，尽量保留用户语义
+  if (CJK.test(str)) {
+    const py = toPinyin(str);
+    if (py) str = py;
+  }
+  // 剔除 emoji 与所有非字母数字（含空格、标点）
+  str = str.replace(/[^A-Za-z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+  if (!str) str = 'SkinPack';
+  if (/^[0-9]/.test(str)) str = 'sp_' + str;
+  if (str.length > 40) str = str.slice(0, 40);
+  return str;
+}
+
+// 轻量汉字转拼音（常用字表，覆盖皮肤包命名常见场景；未命中则忽略）
+function toPinyin(text) {
+  const table = {
+    '皮':'pi','肤':'fu','包':'bao','生':'sheng','成':'cheng','器':'qi','我':'wo','的':'de',
+    '皮卡':'pika','黑':'hei','白':'bai','红':'hong','橙':'cheng','黄':'huang','绿':'lv','青':'qing','蓝':'lan','紫':'zi',
+    '银':'yin','灰':'hui','金':'jin','粉':'fen','棕':'zong','色':'se','高':'gao','冷':'leng','帅':'shuai','美':'mei',
+    '龙':'long','虎':'hu','猫':'mao','狗':'gou','狐':'hu','星':'xing','月':'yue','日':'ri','云':'yun','风':'feng',
+    '雨':'yu','雪':'xue','雷':'lei','电':'dian','火':'huo','水':'shui','山':'shan','海':'hai','天':'tian','地':'di',
+    '人':'ren','王':'wang','皇':'huang','神':'shen','魔':'mo','剑':'jian','刀':'dao','甲':'jia','战':'zhan','勇':'yong',
+    '士':'shi','将':'jiang','军':'jun','少':'shao','女':'nv','男':'nan','子':'zi','儿':'er','头':'tou','面':'mian',
+    '小':'xiao','大':'da','中':'zhong','新':'xin','老':'lao','真':'zhen','幻':'huan','影':'ying','光':'guang','暗':'an',
+    '夜':'ye','晨':'chen','梦':'meng','心':'xin','灵':'ling','魂':'hun','血':'xue','铁':'tie','钢':'gang','石':'shi',
+    '花':'hua','草':'cao','树':'shu','木':'mu','林':'lin','森':'sen','江':'jiang','河':'he','湖':'hu','岛':'dao',
+    '城':'cheng','都':'du','国':'guo','界':'jie','域':'yu','空':'kong','界':'jie','翼':'yi','羽':'yu','角':'jiao',
+    '首':'shou','领':'ling','团':'tuan','队':'dui','组':'zu','号':'hao','版':'ban','本':'ben','测':'ce','试':'shi'
+  };
+  let out = '';
+  for (const ch of String(text)) {
+    if (table[ch]) out += table[ch];
+    else if (/[A-Za-z0-9_]/.test(ch)) out += ch;
+  }
+  return out;
+}
+
 async function buildPack(validSkins, onProgress) {
+  // 友好提示：三级加载全失败时给中文错误，而不是裸抛 JSZip is not defined
+  if (typeof JSZip === 'undefined') {
+    throw new Error('JSZip 未加载：请把 jszip.min.js 放在本页同目录，或保持联网以使用备用 CDN');
+  }
   const zip = new JSZip();
   const packName = ($('#packNameInput').value.trim() || 'My Skin Pack');
   const packDesc = ($('#packDescInput').value.trim() || 'Generated by MC Skin Pack Generator');
-  const serializeName = 'skins_' + Math.random().toString(36).slice(2, 9);
+  const versionRaw = ($('#packVersionInput').value.trim() || '1.0.0');
+  const version = isValidVersion(versionRaw)
+    ? versionRaw.split('.').map(Number) : [1, 0, 0];
+  // 官方规范：min_engine_version 只对资源包/行为包必需，皮肤包一律不写；
+  // 写了才会触发 CHKMANIF106 版本警告。自定义皮肤包的 type 只能是 free。
+  const skinType = 'free';
+  // serialize_name 仅允许字母数字下划线（官方规范），并保证不以数字开头以免歧义
+  let serializeName = normalizeSerializeName(packName);
   const packUUID = uuid();
-  const moduleUUID = uuid();
+  let moduleUUID = uuid();
+  while (moduleUUID === packUUID) moduleUUID = uuid();  // 两个 UUID 必须不同
 
   addLog('INFO', t('logGenerateStart'));
   onProgress(8, t('preparing'));
-  
-  try {
-    const icon = await makePackIcon(validSkins[0].img);
-    if (icon) zip.file('pack_icon.png', icon);
-  } catch {}
+
+  // 图标：自定义优先，否则取首张面部
+  let icon = null;
+  if (customIconDataUrl) {
+    icon = await makeCustomIcon(customIconDataUrl);
+  }
+  if (!icon) {
+    try { icon = await makePackIcon(validSkins[0].img); } catch {}
+  }
+  if (icon) zip.file('pack_icon.png', icon);
 
   onProgress(18, t('generatingManifest'));
   addLog('INFO', t('logManifest').replace('{uuid}', packUUID.split('-')[0] + '...'));
-  zip.file('manifest.json', JSON.stringify({
-    format_version: 2,
+
+  // 官方 skin_pack 模板：format_version 1、不含 min_engine_version；
+  // header.name/description 直接写字面量（导入列表与包管理读的就是这里），
+  // 保证用户输入什么就显示什么，不依赖 .lang 解析，也不再出现键名原文。
+  const manifest = {
+    format_version: 1,
     header: {
-      name: 'pack.name',
-      description: 'pack.description',
+      name: packName,
+      description: packDesc,
       uuid: packUUID,
-      version: [1, 0, 0],
-      min_engine_version: [1, 16, 0]
+      version
     },
     modules: [
-      { type: 'skin_pack', uuid: moduleUUID, version: [1, 0, 0] }
+      { type: 'skin_pack', uuid: moduleUUID, version }
     ]
-  }, null, 2));
+  };
+  zip.file('manifest.json', JSON.stringify(manifest, null, 2));
 
   const skinsJson = {
     serialize_name: serializeName,
-    localization_name: 'pack.name',
+    localization_name: serializeName,
     skins: []
   };
   const langLines = [];
+  // 转义 .lang 行：换行/等号会破坏 key=value；## 是行内注释；行首 # 会让整行失效
+  const escLang = v => String(v == null ? '' : v)
+    .replace(/[\r\n=]/g, ' ')
+    .replace(/##/g, '# #')
+    .replace(/^\s*#/, '＃')
+    .trim();
 
   for (let i = 0; i < validSkins.length; i++) {
     const skin = validSkins[i];
     const skinId = 'skin_' + String(i + 1).padStart(2, '0');
     const texName = skinId + '.png';
 
-    zip.file(texName, dataURLToBytes(skin.dataUrl));
+    const texDataUrl = await normalizeSkinTexture(skin);
+    zip.file(texName, dataURLToBytes(texDataUrl));
     addLog('INFO', t('logTex').replace('{name}', texName));
 
     skinsJson.skins.push({
@@ -1404,10 +1953,10 @@ async function buildPack(validSkins, onProgress) {
         ? 'geometry.humanoid.customSlim'
         : 'geometry.humanoid.custom',
       texture: texName,
-      type: 'free'
+      type: skinType
     });
 
-    langLines.push(`skin.${serializeName}.${skinId}=${(skin.name || skinId).trim()}`);
+        langLines.push(`skin.${serializeName}.${skinId}=${escLang(skin.name || skinId)}`);
 
     if (i % 3 === 0) {
       onProgress(25 + (i / validSkins.length) * 45, t('generatingTextures'));
@@ -1421,16 +1970,23 @@ async function buildPack(validSkins, onProgress) {
 
   onProgress(82, t('generatingTexts'));
   addLog('INFO', t('logLang'));
+  // 官方本地化键只有三个：skinpack.<serialize_name> / .by / skin.<serialize_name>.<skin>
+  // 没有 .description 这种键；.by 是署名，这里放简介，游戏能正确解析。
   const langContent = [
-    `pack.name=${packName}`,
-    `pack.description=${packDesc}`,
+    `skinpack.${serializeName}=${escLang(packName)}`,
+    `skinpack.${serializeName}.by=${escLang(packDesc)}`,
     '',
     ...langLines
   ].join('\n');
-
   zip.file('texts/zh_CN.lang', langContent);
   zip.file('texts/en_US.lang', langContent);
   zip.file('texts/languages.json', JSON.stringify(['zh_CN', 'en_US'], null, 2));
+
+  // 留存配置文本供弹窗预览
+  packConfigPreview = {
+    manifest: JSON.stringify(manifest, null, 2),
+    skins: JSON.stringify(skinsJson, null, 2)
+  };
 
   onProgress(88, t('packing'));
   addLog('INFO', t('logCompress'));
@@ -1449,9 +2005,7 @@ function setProgress(p, text) {
   $('#progressFill').style.width = Math.min(100, p) + '%';
   $('#progressText').textContent = text || '';
 }
-function showProgress(show) {
-  $('#progressWrap').classList.toggle('show', show);
-}
+function showProgress(show) { $('#progressWrap').classList.toggle('show', show); }
 
 async function doGenerate() {
   if (state.generating) return;
@@ -1464,6 +2018,10 @@ async function doGenerate() {
     addLog('WARN', t('invalidSkinWarn').replace('{n}', invalidCount));
     toast(t('invalidSkinWarn').replace('{n}', invalidCount), 'warn');
   }
+  if (!isValidVersion($('#packVersionInput').value.trim())) {
+    addLog('WARN', t('invalidVersion'));
+    toast(t('invalidVersion'), 'warn');
+  }
 
   state.generating = true;
   updateGenerateBtn();
@@ -1473,9 +2031,9 @@ async function doGenerate() {
 
   try {
     const { blob, packName, count } = await buildPack(valid, setProgress);
-
+    const ext = $('#formatSelect').value === 'zip' ? 'zip' : 'mcpack';
     packBlob = blob;
-    packFileName = sanitizeFileName(packName) + '.mcpack';
+    packFileName = sanitizeFileName(packName) + '.' + ext;
 
     setProgress(100, t('done'));
     await sleep(320);
@@ -1489,13 +2047,11 @@ async function doGenerate() {
     saveHistory(packName, count, blob.size);
     toast(t('resultTitle'), 'ok');
 
-    setTimeout(() => {
-      $('#resultBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 120);
+    setTimeout(() => $('#resultBox').scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
   } catch (e) {
     console.error(e);
     addLog('ERROR', t('logError').replace('{msg}', e.message || e));
-    toast('❌ ' + (e.message || e), 'bad');
+    toast(e.message || e, 'bad');
   } finally {
     state.generating = false;
     updateGenerateBtn();
@@ -1526,7 +2082,6 @@ function renderHistory() {
 
   const box = $('#historyList');
   box.innerHTML = '';
-
   list.forEach(item => {
     const div = document.createElement('div');
     div.className = 'history-item';
@@ -1539,14 +2094,105 @@ function renderHistory() {
         <div class="hn">${esc(item.name)}</div>
         <div class="ht">${time} · ${formatSize(item.size)}</div>
       </div>
-      <div class="hb">${t('historyCount').replace('{n}', item.count)}</div>
-    `;
+      <div class="hb">${t('historyCount').replace('{n}', item.count)}</div>`;
     div.addEventListener('click', () => {
       $('#packNameInput').value = item.name;
-      toast('📦 ' + item.name);
+      toast(item.name);
     });
     box.appendChild(div);
   });
+}
+
+/* ============================================================
+   草稿（自动恢复）
+   ============================================================ */
+let draftTimer = null;
+function draftEnabled() { return loadSettings().draft !== false; }
+function scheduleSaveDraft() {
+  if (!draftEnabled()) return;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraft, 150);
+}
+function saveDraft() {
+  if (!draftEnabled() || !state.skins.length) {
+    try { localStorage.removeItem(DRAFT_KEY); } catch {}
+    return;
+  }
+  const data = state.skins.map(s => ({
+    dataUrl: s.dataUrl, name: s.name, bodyType: s.bodyType,
+    width: s.width, height: s.height, valid: s.valid
+  }));
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); }
+  catch { /* 超出配额时静默丢弃草稿 */ }
+}
+async function restoreDraft() {
+  if (!draftEnabled()) return;
+  let data;
+  try { data = JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]'); }
+  catch { return; }
+  if (!Array.isArray(data) || !data.length) return;
+
+  let restored = 0;
+  for (const d of data) {
+    if (!d.dataUrl) continue;
+    const img = new Image();
+    await new Promise(res => {
+      img.onload = () => {
+        state.skins.push({
+          id: 'sk_' + Math.random().toString(36).slice(2, 9),
+          dataUrl: d.dataUrl, img, width: d.width, height: d.height,
+          valid: d.valid, dup: false, name: d.name,
+          bodyType: d.bodyType || 'classic', expanded3d: false
+        });
+        restored++;
+        res();
+      };
+      img.onerror = res;
+      img.src = d.dataUrl;
+    });
+  }
+  if (restored) {
+    addLog('INFO', t('draftRestored') + ` (${restored})`);
+    toast(t('draftRestored'), 'ok');
+  }
+}
+
+/* ============================================================
+   弹窗 / 帮助 / 剪贴板
+   ============================================================ */
+function openModal(id) { $('#' + id).classList.add('show'); }
+function closeModal(id) { $('#' + id).classList.remove('show'); }
+
+function renderHelp() {
+  $('#helpBody').innerHTML = [
+    ['help1t', 'help1d'], ['help2t', 'help2d'], ['help3t', 'help3d']
+  ].map(([tt, td], i) => `
+    <div class="help-step">
+      <div class="hs-num">${i + 1}</div>
+      <div class="hs-txt"><b>${t(tt)}</b><small>${t(td)}</small></div>
+    </div>`).join('');
+}
+
+function renderJsonViewer() {
+  if (!packConfigPreview) return;
+  $('#jsonViewer').textContent = packConfigPreview[jsonTab] || '';
+  $$('.json-tabs button').forEach(b => b.classList.toggle('active', b.dataset.jsonTab === jsonTab));
+}
+
+async function copyText(text, okMsg) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    toast(okMsg || t('copied'), 'ok');
+  } catch {
+    toast(t('copyFail'), 'bad');
+  }
 }
 
 /* ============================================================
@@ -1562,16 +2208,26 @@ function bindEvents() {
   });
 
   ['dragenter', 'dragover'].forEach(ev =>
-    uploadZone.addEventListener(ev, e => {
-      e.preventDefault(); uploadZone.classList.add('dragging');
-    }));
+    uploadZone.addEventListener(ev, e => { e.preventDefault(); uploadZone.classList.add('dragging'); }));
   ['dragleave', 'drop'].forEach(ev =>
-    uploadZone.addEventListener(ev, e => {
-      e.preventDefault(); uploadZone.classList.remove('dragging');
-    }));
+    uploadZone.addEventListener(ev, e => { e.preventDefault(); uploadZone.classList.remove('dragging'); }));
   uploadZone.addEventListener('drop', e => {
     const files = e.dataTransfer.files;
     if (files && files.length) handleFiles(files);
+  });
+
+  $('#searchInput').addEventListener('input', e => {
+    state.search = e.target.value;
+    renderSkinList();
+  });
+
+  $('#selectAllBtn').addEventListener('click', () => {
+    const visible = visibleSkins();
+    const allChecked = visible.length > 0 && visible.every(s => state.selected.has(s.id));
+    visible.forEach(s => {
+      if (allChecked) state.selected.delete(s.id); else state.selected.add(s.id);
+    });
+    renderSkinList();
   });
 
   $('#autoNameBtn').addEventListener('click', () => {
@@ -1581,6 +2237,7 @@ function bindEvents() {
     renderSkinList();
     addLog('INFO', t('autoNamed'));
     toast(t('autoNamed'), 'ok');
+    scheduleSaveDraft();
   });
 
   $('#clearAllBtn').addEventListener('click', () => {
@@ -1588,12 +2245,49 @@ function bindEvents() {
     if (confirm(t('clearConfirm'))) {
       state.skins.forEach(s => { if (s._3dStop) s._3dStop(); });
       state.skins = [];
+      state.selected.clear();
       renderSkinList();
       $('#resultBox').classList.remove('show');
       packBlob = null;
       addLog('INFO', t('cleared'));
       toast(t('cleared'), 'ok');
+      scheduleSaveDraft();
     }
+  });
+
+  /* 批量操作 */
+  const selectedSkins = () => state.skins.filter(s => state.selected.has(s.id));
+  $('#bulkClassic').addEventListener('click', () => {
+    const list = selectedSkins();
+    if (!list.length) return toast(t('bulkNoSelect'), 'warn');
+    list.forEach(s => s.bodyType = 'classic');
+    addLog('INFO', t('bulkTypeSet').replace('{n}', list.length).replace('{type}', t('bodyTypeClassic')));
+    renderSkinList(); saveDraft();
+    toast(t('bulkTypeSet').replace('{n}', list.length).replace('{type}', t('bodyTypeClassic')), 'ok');
+  });
+  $('#bulkSlim').addEventListener('click', () => {
+    const list = selectedSkins();
+    if (!list.length) return toast(t('bulkNoSelect'), 'warn');
+    list.forEach(s => s.bodyType = 'slim');
+    addLog('INFO', t('bulkTypeSet').replace('{n}', list.length).replace('{type}', t('bodyTypeSlim')));
+    renderSkinList(); saveDraft();
+    toast(t('bulkTypeSet').replace('{n}', list.length).replace('{type}', t('bodyTypeSlim')), 'ok');
+  });
+  $('#bulkExport').addEventListener('click', () => {
+    const list = selectedSkins();
+    if (!list.length) return toast(t('bulkNoSelect'), 'warn');
+    list.forEach((s, i) => setTimeout(() => downloadDataURL(s.dataUrl, sanitizeFileName(s.name) + '.png'), i * 120));
+    toast(t('bulkExportDone').replace('{n}', list.length), 'ok');
+  });
+  $('#bulkDelete').addEventListener('click', () => {
+    const list = selectedSkins();
+    if (!list.length) return toast(t('bulkNoSelect'), 'warn');
+    list.forEach(s => { if (s._3dStop) s._3dStop(); state.selected.delete(s.id); });
+    state.skins = state.skins.filter(s => !state.selected.has(s.id));
+    state.selected.clear();
+    renderSkinList(); saveDraft();
+    addLog('INFO', t('bulkDeleted').replace('{n}', list.length));
+    toast(t('bulkDeleted').replace('{n}', list.length), 'ok');
   });
 
   $('#generateBtn').addEventListener('click', doGenerate);
@@ -1606,13 +2300,27 @@ function bindEvents() {
     a.download = packFileName || 'skin_pack.mcpack';
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 150);
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 150);
     addLog('INFO', t('logDownload').replace('{name}', packFileName));
     toast(t('downloadReady'), 'ok');
   });
+
+  $('#viewJsonBtn').addEventListener('click', () => {
+    if (!packConfigPreview) return;
+    jsonTab = 'manifest';
+    renderJsonViewer();
+    openModal('jsonModal');
+  });
+  $('#copyPackBtn').addEventListener('click', () => {
+    copyText($('#packNameInput').value.trim() || 'My Skin Pack', t('copied'));
+  });
+  $('#copyJsonBtn').addEventListener('click', () => {
+    if (packConfigPreview) copyText(packConfigPreview[jsonTab], t('jsonCopied'));
+  });
+  $$('.json-tabs button').forEach(b => b.addEventListener('click', () => {
+    jsonTab = b.dataset.jsonTab;
+    renderJsonViewer();
+  }));
 
   $('#historyClearBtn').addEventListener('click', () => {
     if (confirm(t('historyClearConfirm'))) {
@@ -1627,24 +2335,46 @@ function bindEvents() {
     logCount = 0;
   });
 
+  /* 高级折叠 */
+  $('#advToggle').addEventListener('click', () => {
+    $('#advToggle').classList.toggle('open');
+    $('#advBody').classList.toggle('show');
+  });
+
+  /* 自定义图标 */
+  const iconPick = $('#iconPick');
+  const iconInput = $('#iconInput');
+  iconPick.addEventListener('click', () => iconInput.click());
+  iconInput.addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      customIconDataUrl = ev.target.result;
+      $('#iconPreview').innerHTML = `<img src="${customIconDataUrl}" alt="icon">`;
+      toast(t('iconLoaded'), 'ok');
+    };
+    reader.readAsDataURL(f);
+    iconInput.value = '';
+  });
+
+  /* 抽屉 */
   const overlay = $('#settingsOverlay');
   const drawer = $('#settingsDrawer');
   const openDrawer = () => { overlay.classList.add('show'); drawer.classList.add('show'); };
   const closeDrawer = () => { overlay.classList.remove('show'); drawer.classList.remove('show'); };
-
   $('#openSettingsBtn').addEventListener('click', openDrawer);
   $('#closeSettingsBtn').addEventListener('click', closeDrawer);
   overlay.addEventListener('click', closeDrawer);
 
+  $('#openHelpBtn').addEventListener('click', () => { renderHelp(); openModal('helpModal'); });
+  $$('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  $$('.modal-mask').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
+  $('#lightbox').addEventListener('click', closeLightbox);
+
   $$('[data-lang]').forEach(b => b.addEventListener('click', () => {
     saveSettings({ lang: b.dataset.lang }); applySettings(); renderHistory();
     addLog('INFO', t('logSetting').replace('{key}', 'Language -> ' + b.dataset.lang));
-  }));
-  $$('[data-fontstyle]').forEach(b => b.addEventListener('click', () => {
-    saveSettings({ fontstyle: b.dataset.fontstyle }); applySettings();
-  }));
-  $$('[data-font]').forEach(b => b.addEventListener('click', () => {
-    saveSettings({ fontsize: b.dataset.font }); applySettings();
   }));
   $$('[data-theme]').forEach(b => b.addEventListener('click', () => {
     saveSettings({ theme: b.dataset.theme }); applySettings();
@@ -1652,9 +2382,18 @@ function bindEvents() {
   $('#optAnimation').addEventListener('change', e => {
     saveSettings({ anim: e.target.checked }); applySettings();
   });
+  $('#optAnim3d').addEventListener('change', e => {
+    saveSettings({ anim3d: e.target.checked }); applySettings();
+  });
+  $('#optDraft').addEventListener('change', e => {
+    saveSettings({ draft: e.target.checked });
+    if (!e.target.checked) { try { localStorage.removeItem(DRAFT_KEY); } catch {} toast(t('draftDisabled'), 'warn'); }
+    else scheduleSaveDraft();
+  });
   $('#resetSettingsBtn').addEventListener('click', () => {
     if (confirm(t('resetConfirm'))) {
       localStorage.removeItem(SETTINGS_KEY);
+      localStorage.removeItem(DRAFT_KEY);
       applySettings();
       renderHistory();
       closeDrawer();
@@ -1664,7 +2403,7 @@ function bindEvents() {
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeDrawer();
+    if (e.key === 'Escape') { closeDrawer(); closeModal('jsonModal'); closeModal('helpModal'); closeLightbox(); }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
       if (!$('#generateBtn').disabled) doGenerate();
@@ -1682,11 +2421,14 @@ function bindEvents() {
 /* ============================================================
    启动
    ============================================================ */
-bindEvents();
-applySettings();
-renderHistory();
-renderSkinList();
-setTimeout(() => addLog('INFO', t('logStart')), 500);
+(async function init() {
+  bindEvents();
+  applySettings();
+  renderHistory();
+  await restoreDraft();
+  renderSkinList();
+  setTimeout(() => addLog('INFO', t('logStart')), 500);
+})();
 </script>
 </body>
 </html>
